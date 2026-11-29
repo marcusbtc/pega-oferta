@@ -86,7 +86,8 @@ export async function POST(req: Request) {
   if (body.acao === "atualizar_perfil") {
     const u = await usuarioAtual();
     if (!u) {
-      if (body.operacao?.trim()) {
+      // Sem login, só durante a instalação (antes de existir conta).
+      if (!estaInstalado() && body.operacao?.trim()) {
         salvarConfigOperacao({ nome_vitrine: body.operacao.trim() });
         return NextResponse.json({ ok: true, operacao: body.operacao.trim() });
       }
@@ -123,6 +124,11 @@ export async function POST(req: Request) {
   }
 
   if (body.acao === "resetar_conta") {
+    // Apaga a conta: só quem está logado pode pedir.
+    const u = await usuarioAtual();
+    if (!u) {
+      return NextResponse.json({ erro: "Faça login para resetar a conta." }, { status: 401 });
+    }
     resetarContaLocal();
     await limparSessaoCookie();
     return NextResponse.json({ ok: true });
