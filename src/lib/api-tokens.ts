@@ -73,6 +73,16 @@ export function revogarTokenApi(id: string): boolean {
   return res.changes > 0;
 }
 
+/** Chave da variável de ambiente ou token ativo criado no painel. */
+export function chaveApiValida(candidato: string): boolean {
+  const envKey = (process.env.PEGA_OFERTA_API_KEY || "").trim();
+  if (envKey && candidato === envKey) return true;
+  const row = getDbTokens()
+    .prepare("SELECT id FROM api_tokens WHERE token = ? AND ativo = 1 LIMIT 1")
+    .get(candidato);
+  return Boolean(row);
+}
+
 export function autenticarApiV1(req: Request): { ok: boolean; origem?: string } {
   // Chamadas internas do servico WhatsApp local (espelhamento)
   if (req.headers.get("x-pega-interno") === "1") {

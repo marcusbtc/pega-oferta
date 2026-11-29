@@ -81,6 +81,14 @@ function lerTokenSessao(valor: string): string | null {
   }
 }
 
+/** Confere um cookie de sessão sem depender de next/headers (usado no middleware). */
+export function sessaoValida(valor: string): boolean {
+  const uid = lerTokenSessao(valor);
+  if (!uid) return false;
+  const row = getDbAuth().prepare("SELECT id FROM usuarios WHERE id = ? LIMIT 1").get(uid);
+  return Boolean(row);
+}
+
 export function estaInstalado(): boolean {
   const db = getDbAuth();
   const row = db.prepare("SELECT COUNT(*) as total FROM usuarios").get() as { total: number };
